@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><meta name="description" content="Drag Timer GPS untuk Android">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Drag Timer GPS</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1117;--panel:#151f29;--muted:#93a4b5;--accent:#39d98a;--warn:#ffbd4a;--line:#263544}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b26,var(--bg));font:16px system-ui;color:#f3f7fa;min-height:100vh}
+main{max-width:680px;margin:auto;padding:18px 15px 34px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:800;letter-spacing:.4px}.pill{font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
+h1{font-size:26px;margin:18px 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 30px #0003}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#0d151d;border-radius:13px;padding:14px}.metric small{color:var(--muted);display:block;font-size:12px}.metric strong{font-size:29px;display:block;margin-top:4px;font-variant-numeric:tabular-nums}.unit{font-size:13px;color:var(--muted)}
+.big{font-size:52px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums}.center{text-align:center}.muted{color:var(--muted)}.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.dot{width:9px;height:9px;border-radius:50%;background:#657482}.dot.good{background:var(--accent)}.dot.bad{background:#ff6262}
+button,select{font:inherit;border:0;border-radius:12px;padding:14px;background:#263747;color:white}button{cursor:pointer;font-weight:700}button.primary{background:var(--accent);color:#062014;width:100%;font-size:17px}button.secondary{background:#263747}button:disabled{opacity:.4}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.actions button{width:100%}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}select{width:100%;padding:11px}
+.result{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);gap:12px}.result:last-child{border:0}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.warn{color:var(--warn)}.history{max-height:240px;overflow:auto}
+footer{text-align:center;color:#718293;font-size:11px;padding:16px}
+</style></head>
+<body><main>
+<div class="top"><div class="brand">🏁 DRAG TIMER GPS</div><span class="pill">BETA • Android</span></div>
+<h1>Ukur performa motormu.</h1><p class="sub">GPS internal • Tidak perlu VPS • Simpan hasil di perangkat</p>
+<section class="panel">
+ <div class="status"><span id="dot" class="dot"></span><span id="gpsStatus">GPS belum aktif</span><span style="margin-left:auto" id="accuracy">± — m</span></div>
+ <div class="center" style="padding:15px 0 8px"><div class="big" id="speed">0.0</div><div class="unit">KM/JAM</div></div>
+ <div class="grid">
+  <div class="metric"><small>0–60 km/jam</small><strong id="t60">—</strong><span class="unit">detik</span></div>
+  <div class="metric"><small>0–100 km/jam</small><strong id="t100">—</strong><span class="unit">detik</span></div>
+  <div class="metric"><small>Jarak sesi</small><strong id="distance">0</strong><span class="unit">meter</span></div>
+  <div class="metric"><small>Kecepatan GPS</small><strong id="gpsspeed">—</strong><span class="unit">km/jam</span></div>
+ </div>
+</section>
+<section class="panel">
+ <div class="grid">
+  <div><label>Mode pengukuran</label><select id="mode"><option value="201">Drag 201 meter</option><option value="402">Drag 402 meter</option><option value="accel">Akselerasi 0–100</option></select></div>
+  <div><label>Filter kualitas GPS</label><select id="filter"><option value="15">Ketat (akurasi ≤15 m)</option><option value="25" selected>Normal (≤25 m)</option><option value="40">Longgar (≤40 m)</option></select></div>
+ </div>
+ <div class="actions"><button class="secondary" id="gpsBtn">Aktifkan GPS</button><button class="secondary" id="resetBtn">Reset sesi</button></div>
+ <div style="margin-top:12px"><button class="primary" id="armBtn" disabled>SIAPKAN START</button></div>
+ <p class="note" id="hint">Aktifkan GPS, tunggu kualitas sinyal membaik, lalu siapkan start. Deteksi start dimulai saat kecepatan melewati 3 km/jam.</p>
+</section>
+<section class="panel"><b>Hasil pengukuran</b><div id="runState" class="note" style="margin-top:8px">Belum ada pengukuran.</div>
+ <div class="result"><span>Waktu 201 m</span><b id="r201">—</b></div><div class="result"><span>Waktu 402 m</span><b id="r402">—</b></div>
+ <div class="result"><span>Waktu 0–60</span><b id="r60">—</b></div><div class="result"><span>Waktu 0–100</span><b id="r100">—</b></div>
+ <div class="actions"><button class="secondary" id="saveBtn" disabled>Simpan hasil</button><button class="secondary" id="clearBtn">Hapus riwayat</button></div>
+</section>
+<section class="panel"><b>Riwayat tes</b><div id="history" class="history note" style="margin-top:8px">Belum ada hasil tersimpan.</div></section>
+<section class="panel"><b>Catatan akurasi</b><p class="note">Aplikasi meminta GPS presisi tinggi dan memakai timestamp dari data lokasi. GPS HP dapat memiliki jeda pembaruan, noise, dan akurasi yang berubah-ubah. Hasil ini untuk pengujian awal, bukan alat ukur tersertifikasi. Untuk hasil drag yang lebih presisi, gunakan GPS eksternal berfrekuensi tinggi.</p><p class="note warn">Gunakan hanya di lintasan tertutup yang aman. Pasang HP dengan kuat, jangan mengoperasikan aplikasi saat berkendara, dan lakukan pengujian dengan pengemudi fokus pada lintasan.</p></section>
+<footer>Drag Timer GPS • Versi prototipe 0.1 • Data tersimpan lokal di browser</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let watch=null,last=null,sessionStart=null,runStart=null,armed=false,finished=false,meters=0,base=null,runData={},samples=[];
+let wake=null;
+function fmt(v){return Number.isFinite(v)?v.toFixed(2):"—"}
+function setStatus(ok,msg){$("dot").className="dot "+(ok?"good":"bad");$("gpsStatus").textContent=msg}
+function saveHistory(){localStorage.setItem("dragHistory",JSON.stringify(history))}
+let history=JSON.parse(localStorage.getItem("dragHistory")||"[]");
+function renderHistory(){$("history").innerHTML=history.length?history.slice().reverse().map(x=>`<div class="result"><span>${new Date(x.date).toLocaleString("id-ID")}</span><b>${x.mode} • ${x.time}s</b></div>`).join(""):"Belum ada hasil tersimpan."}
+function reset(){armed=false;finished=false;runStart=null;sessionStart=null;meters=0;base=null;runData={};samples=[];last=null;$("distance").textContent="0";$("t60").textContent="—";$("t100").textContent="—";$("r201").textContent="—";$("r402").textContent="—";$("r60").textContent="—";$("r100").textContent="—";$("runState").textContent="Sesi direset. Siapkan GPS dan start kembali.";$("armBtn").textContent="SIAPKAN START";$("armBtn").disabled=!watch;$("saveBtn").disabled=true}
+function activateGPS(){
+ if(!("geolocation" in navigator)){setStatus(false,"Browser tidak mendukung GPS");return}
+ if(watch!==null) return;
+ setStatus(false,"Mencari sinyal GPS…");$("gpsBtn").disabled=true;
+ watch=navigator.geolocation.watchPosition(pos=>{
+  const c=pos.coords,t=pos.timestamp,acc=c.accuracy;
+  $("accuracy").textContent="± "+Math.round(acc)+" m";
+  if(acc>Number($("filter").value)){setStatus(false,"Sinyal lemah — tunggu di area terbuka");return}
+  setStatus(true,"GPS terkunci • akurasi diterima");
+  const raw=Number.isFinite(c.speed)&&c.speed>=0?c.speed*3.6:null;
+  const sp=raw===null?(last?distance(last.lat,last.lon,c.latitude,c.longitude)/Math.max(.001,(t-last.t)/1000)*3.6:0):raw;
+  $("speed").textContent=Math.max(0,sp).toFixed(1);$("gpsspeed").textContent=raw===null?"—":raw.toFixed(1);
+  if(last&&runStart!==null){meters+=distance(last.lat,last.lon,c.latitude,c.longitude);$("distance").textContent=meters.toFixed(1)}
+  const sample={t,speed:Math.max(0,sp),lat:c.latitude,lon:c.longitude,acc};
+  if(armed&&runStart===null&&sp>=3){runStart=t;sessionStart=t;armed=false;$("runState").textContent="START TERDETEKSI — pengukuran berjalan";$("armBtn").textContent="SEDANG MENGUKUR";$("armBtn").disabled=true}
+  if(runStart!==null&&!finished){
+   const elapsed=(t-runStart)/1000;
+   if(!runData.t60&&sp>=60){runData.t60=elapsed;$("t60").textContent=fmt(elapsed);$("r60").textContent=fmt(elapsed)+" s"}
+   if(!runData.t100&&sp>=100){runData.t100=elapsed;$("t100").textContent=fmt(elapsed);$("r100").textContent=fmt(elapsed)+" s"}
+   if(!runData.t201&&meters>=201){runData.t201=elapsed;$("r201").textContent=fmt(elapsed)+" s"}
+   if(!runData.t402&&meters>=402){runData.t402=elapsed;$("r402").textContent=fmt(elapsed)+" s"}
+   const mode=$("mode").value,done=mode==="201"?meters>=201:mode==="402"?meters>=402:!!runData.t100;
+   if(done){finished=true;$("runState").textContent="Pengukuran selesai. Periksa hasil lalu simpan.";$("saveBtn").disabled=false;$("armBtn").textContent="SESI SELESAI"}
+  }
+  last={lat:c.latitude,lon:c.longitude,t};$("armBtn").disabled=finished;
+ },err=>{setStatus(false,err.code===1?"Izin lokasi ditolak":"GPS gagal: "+err.message);watch=null;$("gpsBtn").disabled=false;$("armBtn").disabled=true},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ if("wakeLock" in navigator){navigator.wakeLock.request("screen").then(x=>wake=x).catch(()=>{})}
+}
+function distance(a,b,c,d){const R=6371000,p=Math.PI/180,dp=(c-a)*p,dl=(d-b)*p;const h=Math.sin(dp/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+$("gpsBtn").onclick=activateGPS;
+$("armBtn").onclick=()=>{if(!watch)return;if(finished)reset();armed=true;runStart=null;meters=0;runData={};last=null;$("distance").textContent="0";$("armBtn").textContent="MENUNGGU START…";$("runState").textContent="Siap. Mulai bergerak melewati 3 km/jam untuk memulai timer.";$("hint").textContent="Pastikan lintasan aman dan lurus. Timer dimulai otomatis saat GPS membaca ≥3 km/jam."};
+$("resetBtn").onclick=reset;
+$("saveBtn").onclick=()=>{const mode=$("mode").value==="201"?"201 m":$("mode").value==="402"?"402 m":"0–100";const val=mode==="201"?runData.t201:mode==="402"?runData.t402:runData.t100;if(!val){alert("Target belum tercapai.");return}history.push({date:new Date().toISOString(),mode,time:fmt(val),t60:runData.t60||null,t100:runData.t100||null});saveHistory();renderHistory();$("saveBtn").disabled=true};
+$("clearBtn").onclick=()=>{if(confirm("Hapus semua riwayat tes?")){history=[];saveHistory();renderHistory()}};
+renderHistory();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script></body></html>
